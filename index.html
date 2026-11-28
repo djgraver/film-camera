@@ -164,6 +164,7 @@
  *    gam/lift per-channel gamma and black offset (cross-processing)
  *    bands    [hueShift°, satMul, valShift] for R, Y, G, C, B, M
  *    kelvin   white balance asked of the phone camera (film is daylight balanced)
+ *    tolex    colour of the leatherette on the camera body
  *  Lens
  *    ca       chromatic aberration (lateral, grows to the corners)
  *    soft     corner softness           vig   vignette
@@ -184,7 +185,7 @@ const STOCKS = [
     wb: [1.02, 0.99, 0.95], sat: 1.12, cs: 0.75, ch: 0.35, black: 0.05, white: 0.95, fade: 0.06,
     tS: [-0.09, 0.03, 0.07], tH: [0.07, 0.0, -0.07], gam: [1, 1, 1], lift: [0, 0, 0],
     bands: [[-10, 1.25, -0.06], [-12, 0.9, 0], [28, 0.75, -0.12], [-4, 1.0, -0.04], [-10, 0.95, -0.1], [-6, 0.9, 0]],
-    kelvin: 5500, ca: 0.0018, soft: 0.006, vig: 0.38, hal: 0.16, halR: 0.006, halC: [1.0, 0.32, 0.12], bloom: 0.06,
+    tolex: '#6e2420', kelvin: 5500, ca: 0.0018, soft: 0.006, vig: 0.38, hal: 0.16, halR: 0.006, halC: [1.0, 0.32, 0.12], bloom: 0.06,
     grain: 0.17, gsize: 2.1, cgrain: 0.55,
     edge: [3.1, 0, 0, 0], rebate: [0.035, 0.022, 0.016], holes: [0.93, 0.86, 0.76], corner: 0.45,
     mark: ['400  ◂ 12  ▸12A  CN 400  ◂ 13', '#ff9a3a'], date: true,
@@ -194,7 +195,7 @@ const STOCKS = [
     wb: [1.03, 1.0, 0.96], sat: 0.62, cs: 1.0, ch: 0.05, black: 0.0, white: 0.96, fade: 0.0,
     tS: [-0.03, 0.0, 0.03], tH: [0.06, 0.03, -0.04], gam: [1, 1, 1.04], lift: [0, 0, 0],
     bands: [[6, 0.95, -0.1], [-10, 0.6, -0.04], [-18, 0.5, -0.1], [-8, 0.7, -0.1], [-14, 0.85, -0.2], [0, 0.6, 0]],
-    kelvin: 5500, ca: 0.0007, soft: 0.002, vig: 0.55, hal: 0.05, halR: 0.004, halC: [1.0, 0.5, 0.3], bloom: 0.0,
+    tolex: '#2a2a2a', kelvin: 5500, ca: 0.0007, soft: 0.002, vig: 0.55, hal: 0.05, halR: 0.004, halC: [1.0, 0.5, 0.3], bloom: 0.0,
     grain: 0.13, gsize: 1.5, cgrain: 0.25,
     edge: [3.4, 3.4, 1.5, 1.5], rebate: [0.012, 0.012, 0.012], holes: [0.97, 0.96, 0.92], corner: 0.25,
     mark: ['◂ 23  64  ▸23A', '#e8e0c8'], date: false,
@@ -204,7 +205,7 @@ const STOCKS = [
     wb: [1.08, 1.0, 0.86], sat: 1.05, cs: 0.25, ch: 0.3, black: 0.08, white: 0.94, fade: 0.1,
     tS: [0.04, 0.0, -0.05], tH: [0.09, 0.04, -0.08], gam: [0.96, 1.0, 1.1], lift: [0.03, 0.0, -0.02],
     bands: [[6, 1.1, 0], [-8, 1.2, 0.04], [-22, 0.65, -0.04], [-6, 0.8, 0], [10, 0.7, -0.04], [0, 0.85, 0]],
-    kelvin: 5500, ca: 0.0025, soft: 0.02, vig: 0.45, hal: 0.22, halR: 0.01, halC: [1.0, 0.55, 0.15], bloom: 0.18,
+    tolex: '#8a5a34', kelvin: 5500, ca: 0.0025, soft: 0.02, vig: 0.45, hal: 0.22, halR: 0.01, halC: [1.0, 0.55, 0.15], bloom: 0.18,
     grain: 0.2, gsize: 2.5, cgrain: 0.6,
     edge: [0, 2.9, 0, 0], rebate: [0.05, 0.03, 0.015], holes: [0.95, 0.85, 0.65], corner: 1.1,
     mark: ['200  ▸ 4  ◂ 4A', '#ffb050'], date: false,
@@ -214,7 +215,7 @@ const STOCKS = [
     wb: [1.0, 1.0, 1.0], sat: 1.25, cs: 0.55, ch: 0.3, black: 0.0, white: 0.99, fade: 0.0,
     tS: [-0.01, 0.0, 0.03], tH: [0.02, 0.01, 0.0], gam: [1, 1, 1], lift: [0, 0, 0],
     bands: [[-2, 1.2, -0.04], [0, 1.1, 0], [4, 1.2, -0.06], [0, 1.15, -0.04], [-4, 1.25, -0.1], [0, 1.1, 0]],
-    kelvin: 5500, ca: 0.0006, soft: 0.002, vig: 0.22, hal: 0.06, halR: 0.004, halC: [1.0, 0.4, 0.2], bloom: 0.0,
+    tolex: '#2a3a62', kelvin: 5500, ca: 0.0006, soft: 0.002, vig: 0.22, hal: 0.06, halR: 0.004, halC: [1.0, 0.4, 0.2], bloom: 0.0,
     grain: 0.1, gsize: 1.3, cgrain: 0.3,
     edge: [2.6, 2.6, 0.9, 0.9], rebate: [0.01, 0.01, 0.014], holes: [0.96, 0.97, 1.0], corner: 0.2,
     mark: ['▸ 7  100  ◂ 7A', '#d8e4ff'], date: false,
@@ -224,7 +225,7 @@ const STOCKS = [
     wb: [0.98, 1.02, 0.96], sat: 1.6, cs: 1.0, ch: 0.55, black: 0.0, white: 0.99, fade: 0.0,
     tS: [-0.06, 0.02, 0.12], tH: [0.06, 0.08, -0.12], gam: [0.95, 0.9, 1.25], lift: [0.0, 0.02, 0.06],
     bands: [[-6, 1.3, -0.08], [4, 1.35, 0.04], [14, 1.4, -0.12], [8, 1.35, -0.06], [10, 1.3, -0.15], [0, 1.3, -0.06]],
-    kelvin: 5500, ca: 0.006, soft: 0.03, vig: 0.75, hal: 0.1, halR: 0.008, halC: [1.0, 0.25, 0.25], bloom: 0.05,
+    tolex: '#24675e', kelvin: 5500, ca: 0.006, soft: 0.03, vig: 0.75, hal: 0.1, halR: 0.008, halC: [1.0, 0.25, 0.25], bloom: 0.05,
     grain: 0.15, gsize: 1.9, cgrain: 0.5,
     edge: [3.8, 3.8, 0, 0], rebate: [0.02, 0.01, 0.03], holes: [1.0, 0.95, 0.85], corner: 0.6,
     mark: null, date: false,
@@ -234,7 +235,7 @@ const STOCKS = [
     wb: [1.04, 0.98, 1.0], sat: 0.85, cs: -0.05, ch: -0.25, black: 0.11, white: 0.95, fade: 0.14,
     tS: [0.05, -0.02, 0.06], tH: [0.06, 0.02, 0.0], gam: [0.95, 1.02, 0.97], lift: [0.03, 0.0, 0.03],
     bands: [[4, 0.9, 0.08], [-6, 0.85, 0.06], [12, 0.7, 0.0], [0, 0.8, 0.04], [-8, 0.9, 0.04], [-4, 1.1, 0.04]],
-    kelvin: 5500, ca: 0.0015, soft: 0.012, vig: 0.2, hal: 0.12, halR: 0.012, halC: [1.0, 0.6, 0.6], bloom: 0.35,
+    tolex: '#8a4a56', kelvin: 5500, ca: 0.0015, soft: 0.012, vig: 0.2, hal: 0.12, halR: 0.012, halC: [1.0, 0.6, 0.6], bloom: 0.35,
     grain: 0.16, gsize: 2.3, cgrain: 0.6,
     edge: [3.0, 0, 0, 0], rebate: [0.04, 0.025, 0.03], holes: [0.95, 0.88, 0.86], corner: 0.5,
     mark: ['160  ◂ 31  ▸31A', '#ffa070'], date: true,
@@ -244,7 +245,7 @@ const STOCKS = [
     wb: [0.92, 0.99, 1.1], sat: 0.85, cs: 0.35, ch: -0.15, black: 0.04, white: 0.95, fade: 0.04,
     tS: [-0.07, 0.04, 0.07], tH: [0.09, 0.02, -0.06], gam: [1.0, 1.0, 0.95], lift: [0.0, 0.01, 0.02],
     bands: [[2, 1.1, 0], [-10, 1.0, 0], [30, 0.6, -0.08], [-6, 1.05, -0.04], [-12, 1.0, -0.08], [0, 0.8, 0]],
-    kelvin: 4300, ca: 0.0012, soft: 0.006, vig: 0.3, hal: 0.55, halR: 0.009, halC: [1.0, 0.12, 0.04], bloom: 0.08,
+    tolex: '#4a5232', kelvin: 4300, ca: 0.0012, soft: 0.006, vig: 0.3, hal: 0.55, halR: 0.009, halC: [1.0, 0.12, 0.04], bloom: 0.08,
     grain: 0.16, gsize: 1.9, cgrain: 0.45,
     edge: [3.0, 3.0, 1.2, 1.2], rebate: [0.015, 0.012, 0.012], holes: [0.9, 0.92, 0.95], corner: 0.3,
     mark: ['800T  ▸ 18  5219  ◂ 18A', '#ffcf70'], date: false,
@@ -254,7 +255,7 @@ const STOCKS = [
     mono: 1, mix: [0.42, 0.5, 0.08],
     wb: [1, 1, 1], sat: 1, cs: 1.15, ch: 0.6, black: 0.0, white: 0.97, fade: 0.0,
     tS: [0, 0, 0], tH: [0, 0, 0], gam: [1, 1, 1], lift: [0, 0, 0], bands: [N, N, N, N, N, N],
-    kelvin: 5500, ca: 0.0, soft: 0.008, vig: 0.5, hal: 0.08, halR: 0.007, halC: [1, 1, 1], bloom: 0.05,
+    tolex: '#4a4c50', kelvin: 5500, ca: 0.0, soft: 0.008, vig: 0.5, hal: 0.08, halR: 0.007, halC: [1, 1, 1], bloom: 0.05,
     grain: 0.3, gsize: 2.8, cgrain: 0,
     edge: [0, 3.3, 1.6, 0], rebate: [0.01, 0.01, 0.01], holes: [0.92, 0.92, 0.92], corner: 0.3,
     mark: ['▸ 9  1600 PUSH  ◂ 9A', '#f2f2f2'], date: false,
@@ -515,6 +516,7 @@ const DEG = Math.PI / 180;
 function showStock() {
   stockEl.textContent = STOCKS[stockIndex].name;
   cameraEl.textContent = STOCKS[stockIndex].camera;
+  setTolex(STOCKS[stockIndex]);
   drawPreviewOverlay();
 }
 function message(text) { msgEl.textContent = text || ''; msgEl.style.display = text ? 'block' : 'none'; }
@@ -527,14 +529,32 @@ function error(text) {
 /* ------------------------------------------------------------------ *
  *  Black tolex texture (pebbled leatherette), generated once
  * ------------------------------------------------------------------ */
-const TOLEX = `<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'>
+const tolexCache = {};
+function tolexUrl(color) {
+  if (!tolexCache[color]) {
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'>
 <filter id='t' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'>
 <feTurbulence type='fractalNoise' baseFrequency='0.38' numOctaves='3' seed='11' stitchTiles='stitch' result='n'/>
-<feDiffuseLighting in='n' surfaceScale='2.4' diffuseConstant='1' lighting-color='#2a2a2a' result='l'>
+<feDiffuseLighting in='n' surfaceScale='2.4' diffuseConstant='1' lighting-color='${color}' result='l'>
 <feDistantLight azimuth='235' elevation='58'/></feDiffuseLighting>
 <feComponentTransfer in='l'><feFuncR type='gamma' amplitude='1' exponent='1.7'/><feFuncG type='gamma' amplitude='1' exponent='1.7'/><feFuncB type='gamma' amplitude='1' exponent='1.7'/></feComponentTransfer>
 </filter><rect width='180' height='180' filter='url(#t)'/></svg>`;
-document.body.style.setProperty('--tolex', `url("data:image/svg+xml,${encodeURIComponent(TOLEX)}")`);
+    tolexCache[color] = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  }
+  return tolexCache[color];
+}
+/* the body colour the texture averages to, for the phone's status bar */
+function tolexTone(color) {
+  const n = parseInt(color.slice(1), 16);
+  return '#' + [16, 8, 0].map(b => Math.round(Math.pow(((n >> b) & 255) / 255 * 0.85, 1.7) * 255).toString(16).padStart(2, '0')).join('');
+}
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+function setTolex(st) {
+  document.body.style.setProperty('--tolex', tolexUrl(st.tolex));
+  document.body.style.backgroundColor = tolexTone(st.tolex);
+  if (themeMeta) themeMeta.setAttribute('content', tolexTone(st.tolex));
+}
+
 
 /* ------------------------------------------------------------------ *
  *  Film geometry: the picture is a 36 x 24 mm frame on a strip of 35mm
@@ -1189,11 +1209,35 @@ addEventListener('resize', layout);
 if (screen.orientation) screen.orientation.addEventListener('change', () => setTimeout(layout, 50));
 addEventListener('orientationchange', () => setTimeout(layout, 50));
 
+/* ------------------------------------------------------------------ *
+ *  Installed app: runs from the service worker's cache, checks for a
+ *  new version on launch and when brought back to the foreground, and
+ *  uses it from the next reload.
+ * ------------------------------------------------------------------ */
+const TESTING = new URLSearchParams(location.search).has('test');
+if ('serviceWorker' in navigator && window.isSecureContext && !TESTING) {
+  navigator.serviceWorker.register('sw.js').then((reg) => {
+    let lastCheck = 0;
+    const check = () => {
+      if (Date.now() - lastCheck < 10 * 60 * 1000) return;
+      lastCheck = Date.now();
+      reg.update().catch(() => {});
+      const sw = navigator.serviceWorker.controller || reg.active;
+      if (sw) sw.postMessage({ type: 'check' });
+    };
+    setTimeout(check, 4000);                 // after the camera has started
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'updated') console.info('35: new version downloaded, used from next reload');
+  });
+}
+
 /* for offline testing of the film look */
 window.__film = { STOCKS, develop, makeFx, seed: (n) => { rnd = mulberry32(n); } };
 
 buildDial(); setDial(); buildEvScale(); showEv(); layout(); showStock();
-if (!new URLSearchParams(location.search).has('test')) { startCamera(); keepAwake(); }
+if (!TESTING) { startCamera(); keepAwake(); }
 })();
 </script>
 </body>

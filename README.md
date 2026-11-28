@@ -4,7 +4,7 @@ A 35mm film camera for the phone, built as a web page and wrapped in Hermit.
 
 - Live viewfinder at the top of the phone (left or right side when turned sideways), showing the film look as you shoot.
 - Taking a photo plays a shutter sound and blacks out the viewfinder. No preview, no gallery: photos go to Downloads as `FILM_<profile>_<date>.jpg`.
-- Camera-body controls on black tolex: a knurled film dial, an exposure-compensation rocker (−2 to +2 EV in ⅓ stops) and a chrome shutter release.
+- Camera-body controls on tolex that changes colour with the camera (oxblood, black, tan, navy, teal, dusty rose, olive, gunmetal): a knurled film dial, an exposure-compensation rocker (−2 to +2 EV in ⅓ stops) and a chrome shutter release.
 
 ## Profiles
 
@@ -29,6 +29,10 @@ Light leaks, scratches, dust and the tilt of the frame change on every shot, and
 
 Where the phone allows it, the camera is set up more like a film camera: white balance fixed to daylight (film is daylight balanced; Eterna uses a cooler, tungsten-leaning setting), continuous focus, no digital zoom, no torch, no flash, and exposure compensation done in the camera hardware. Anything the phone doesn't support is done in software instead.
 
-## Hosting
+## Installing
 
-Host the whole folder (`index.html`, `manifest.webmanifest`, `icons/`) anywhere with HTTPS (camera access requires it) and open it as a Hermit Lite App. Hermit can pick up the icon from the manifest or apple-touch-icon; if it doesn't, set it in Quick Settings → More Settings → Theme.
+It's a PWA. Host the folder (`index.html`, `sw.js`, `manifest.webmanifest`, `icons/`) anywhere with HTTPS, open it in Chrome on the phone and choose **Install app** (or **Add to Home screen**). It then opens as its own standalone app.
+
+The app runs from its own cache, so it opens instantly and works offline. On launch, and whenever it comes back to the foreground (at most every 10 minutes), it checks for a new version and downloads it quietly. The new version is used from the next reload or relaunch.
+
+It also still works as a Hermit Lite App. Hermit can pick up the icon from the manifest or apple-touch-icon; if it doesn't, set it in Quick Settings → More Settings → Theme.

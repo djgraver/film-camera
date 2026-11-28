@@ -1,13 +1,16 @@
 {
+  "id": "./",
   "name": "35 — film camera",
   "short_name": "35",
   "description": "A 35mm film camera for your phone.",
   "start_url": "./",
   "scope": "./",
-  "display": "fullscreen",
+  "display": "standalone",
   "orientation": "any",
   "background_color": "#0c0c0c",
   "theme_color": "#0c0c0c",
+  "categories": ["photo"],
+  "prefer_related_applications": false,
   "icons": [
     { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
