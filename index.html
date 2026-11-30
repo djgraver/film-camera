@@ -138,6 +138,15 @@
               box-shadow: 0 2px 3px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.8); }
   #mode.real #modeKnob { left: 31px; }
 
+  /* tap-to-update plate */
+  #update { position: fixed; left: 50%; top: calc(var(--sat) + 22px); transform: translateX(-50%); z-index: 8;
+            font: 700 9px ui-monospace, Menlo, Consolas, monospace; letter-spacing: .2em; color: var(--engrave);
+            padding: 9px 14px; border-radius: 14px; border: 0; cursor: pointer; white-space: nowrap;
+            background: linear-gradient(180deg, #1d1d1d, #0b0b0b);
+            box-shadow: 0 0 0 1.5px #8c8c8c, 0 0 0 2.5px #111, 0 6px 14px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.12);
+            text-shadow: 0 -1px 0 #000; }
+  #update[hidden] { display: none; }
+
   #err { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; pointer-events: none; text-align: center;
          padding-bottom: calc(10px + var(--sab)); font-size: 10px; letter-spacing: .2em; color: #e0604a; opacity: 0; }
 </style>
@@ -169,6 +178,7 @@
   </div>
 </div>
 <div id="err"></div>
+<button id="update" hidden>NEW VERSION · TAP TO UPDATE</button>
 
 <script>
 (() => {
@@ -1276,22 +1286,30 @@ addEventListener('orientationchange', () => setTimeout(layout, 50));
  *  uses it from the next reload.
  * ------------------------------------------------------------------ */
 const TESTING = new URLSearchParams(location.search).has('test');
+const updateEl = $('update');
 if ('serviceWorker' in navigator && window.isSecureContext && !TESTING) {
-  navigator.serviceWorker.register('sw.js').then((reg) => {
+  let updateTapped = false;
+  const offer = (w) => {
+    if (!w || !navigator.serviceWorker.controller) return;     // first install: nothing to update from
+    updateEl.hidden = false;
+    updateEl.onclick = () => { updateTapped = true; updateEl.textContent = 'UPDATING…'; w.postMessage({ type: 'skipWaiting' }); };
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (updateTapped) location.reload(); });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+    if (reg.waiting) offer(reg.waiting);
+    reg.addEventListener('updatefound', () => {
+      const w = reg.installing;
+      if (w) w.addEventListener('statechange', () => { if (w.state === 'installed') offer(w); });
+    });
     let lastCheck = 0;
     const check = () => {
-      if (Date.now() - lastCheck < 10 * 60 * 1000) return;
+      if (!navigator.onLine || Date.now() - lastCheck < 10 * 60 * 1000) return;
       lastCheck = Date.now();
       reg.update().catch(() => {});
-      const sw = navigator.serviceWorker.controller || reg.active;
-      if (sw) sw.postMessage({ type: 'check' });
     };
     setTimeout(check, 4000);                 // after the camera has started
     document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
-  }).catch(() => {});
-  navigator.serviceWorker.addEventListener('message', (e) => {
-    if (e.data && e.data.type === 'updated') console.info('35: new version downloaded, used from next reload');
-  });
+  }).catch((e) => console.warn('service worker', e));
 }
 
 /* for offline testing of the film look */

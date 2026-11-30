@@ -40,8 +40,12 @@ Where the phone allows it, the camera is set up more like a film camera: white b
 
 ## Installing
 
-It's a PWA. Host the folder (`index.html`, `sw.js`, `manifest.webmanifest`, `icons/`) anywhere with HTTPS, open it in Chrome on the phone and choose **Install app** (or **Add to Home screen**). It then opens as its own standalone app.
+It's a PWA. Host the folder (`index.html`, `sw.js`, `manifest.webmanifest`, `icons/`), at the site root or in a subfolder, anywhere with HTTPS, open it in Chrome on the phone and choose **Install app** (or **Add to Home screen**). It then opens as its own standalone app.
 
-The app runs from its own cache, so it opens instantly and works offline. On launch, and whenever it comes back to the foreground (at most every 10 minutes), it checks for a new version and downloads it quietly. The new version is used from the next reload or relaunch.
+It's offline-first. On first visit the service worker downloads the whole app into a versioned cache (`film35-vN`); after that the app opens from the cache instantly, with or without a network, from any URL inside the app's folder. It never waits on the network: the app makes no network requests of its own, and the service worker gives up on any network fallback after 3 seconds. Settings (camera, exposure, ART/REAL) are kept in localStorage.
+
+The app checks for a new version on launch and when it comes back to the foreground. When one has downloaded, a **NEW VERSION · TAP TO UPDATE** plate appears; tapping it switches over and reloads. Closing the app fully also switches over. If any file of a new version fails to download, that version is discarded and the current one keeps running.
+
+**Releasing:** bump `VERSION` in `sw.js` with every release (the app's version number), and keep its `PRECACHE` list in step with the files the app uses.
 
 It also still works as a Hermit Lite App. Hermit can pick up the icon from the manifest or apple-touch-icon; if it doesn't, set it in Quick Settings → More Settings → Theme.

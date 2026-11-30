@@ -1,62 +1,91 @@
-/* Service worker for 35.
+/* Service worker for 35 — offline-first.
  *
- * The app always opens from its own cache: instant, and it works offline.
- * When the page asks (on launch, and when the app comes back to the
- * foreground), the worker quietly downloads the latest files into the cache.
- * Nothing changes while you're shooting; the new version is used from the
- * next reload.
+ * - Install: precache the whole app shell into a versioned cache. If any
+ *   file fails to download, the install fails and the old version stays.
+ * - Navigations: always answered with the cached index.html, instantly.
+ * - Everything else from this site: cache first, then network (3 s timeout).
+ * - Activate: delete old caches and take control of open pages.
+ * - A new version waits until the page asks for it ("tap to update").
+ *
+ * RELEASE CHECKLIST: bump VERSION on every release, and keep PRECACHE in
+ * step with the files the app uses.
  */
-const CACHE = 'film35-shell';
-const SHELL = [
-  'index.html', 'manifest.webmanifest',
-  'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
-  'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png',
-].map(p => new URL(p, self.registration.scope).href);
-const INDEX = SHELL[0];
+const VERSION = 'v7';
+const CACHE = `film35-${VERSION}`;
+const PRECACHE = [
+  './',
+  'index.html',
+  'manifest.webmanifest',
+  'icons/icon.svg',
+  'icons/icon-maskable.svg',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/icon-maskable-512.png',
+  'icons/apple-touch-icon.png',
+  'icons/favicon-32.png',
+];
+const NET_TIMEOUT = 3000;
+const scoped = (p) => new URL(p, self.registration.scope).href;
+const INDEX = scoped('index.html');
 
-/* fetch every file fresh; only replace the cache if all of them arrived */
-async function refresh() {
-  const got = await Promise.all(SHELL.map(async (url) => {
-    try {
-      const r = await fetch(url, { cache: 'no-cache' });
-      return r.ok ? [url, r] : null;
-    } catch (e) { return null; }
-  }));
-  if (got.some(x => !x)) return false;
-  const cache = await caches.open(CACHE);
-  const old = await cache.match(INDEX);
-  const before = old ? await old.text() : null;
-  const after = await got[0][1].clone().text();
-  await Promise.all(got.map(([url, r]) => cache.put(url, r)));
-  return before !== null && before !== after;
+function fetchWithTimeout(req, ms = NET_TIMEOUT) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  return fetch(req, { signal: ctrl.signal }).finally(() => clearTimeout(timer));
 }
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(refresh().then(() => self.skipWaiting()));
+  /* cache: 'reload' skips the HTTP cache so the precache is the real new version */
+  e.waitUntil((async () => {
+    try {
+      const c = await caches.open(CACHE);
+      await c.addAll(PRECACHE.map((p) => new Request(scoped(p), { cache: 'reload' })));
+    } catch (err) {
+      await caches.delete(CACHE);   // don't leave a half-built cache behind
+      throw err;                    // fail the install: the current version stays in charge
+    }
+  })());
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(self.clients.claim());
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k.startsWith('film35-') && k !== CACHE).map((k) => caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('message', (e) => {
-  if (e.data && e.data.type === 'check') {
-    e.waitUntil(refresh().then((updated) => {
-      if (updated && e.source) e.source.postMessage({ type: 'updated' });
-    }));
-  }
+  if (e.data && e.data.type === 'skipWaiting') self.skipWaiting();
 });
+
+/* navigations to the app (any hash, query or route) get index.html;
+ * direct links to files such as images are left alone */
+function isAppNavigation(url) {
+  const last = url.pathname.split('/').pop();
+  return last === '' || last.endsWith('.html') || !last.includes('.');
+}
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET' || !req.url.startsWith(self.registration.scope)) return;
-  const key = req.mode === 'navigate' ? INDEX : req.url.split(/[?#]/)[0];
-  if (req.mode !== 'navigate' && !SHELL.includes(key)) return;   // anything else: straight to the network
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (req.mode === 'navigate' && isAppNavigation(url)) {
+    e.respondWith((async () => {
+      const hit = await caches.match(INDEX, { cacheName: CACHE });
+      if (hit) return hit;
+      try { return await fetchWithTimeout(req); }
+      catch (err) { return new Response('<h1>Offline</h1><p>Open the app once while online to install it.</p>', { status: 503, headers: { 'Content-Type': 'text/html' } }); }
+    })());
+    return;
+  }
+
   e.respondWith((async () => {
-    const hit = await caches.match(key, { cacheName: CACHE });
+    const hit = await caches.match(req, { cacheName: CACHE, ignoreSearch: true });
     if (hit) return hit;
-    const r = await fetch(req);
-    if (r.ok && req.mode !== 'navigate') (await caches.open(CACHE)).put(key, r.clone());
-    return r;
+    try { return await fetchWithTimeout(req); }
+    catch (err) { return new Response('', { status: 504, statusText: 'Offline' }); }
   })());
 });
