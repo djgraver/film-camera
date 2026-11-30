@@ -23,7 +23,16 @@ Each dial position is a whole "camera": film colour, lens character and the acci
 
 Light leaks, scratches, dust and the tilt of the frame change on every shot, and only appear in the saved photo.
 
-![All profiles on the test chart](samples/contact-sheet.jpg)
+### ART / REAL switch
+
+The slide switch under the shutter changes how the photo is printed:
+
+- **ART** puts the frame on a strip of 35mm film: rebate, sprocket holes, edge printing and a slightly crooked frame.
+- **REAL** gives a plain full-frame print with no film edge, and pulls every effect back a little (colour, grain, lens faults, leaks, dust and scratches).
+
+![All profiles on the test chart, ART mode](samples/contact-sheet.jpg)
+
+![All profiles on the test chart, REAL mode](samples/contact-sheet-real.jpg)
 
 ## Phone camera
 

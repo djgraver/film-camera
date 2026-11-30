@@ -51,7 +51,7 @@
                     justify-content: center; align-content: center; column-gap: calc(var(--S) * .45); row-gap: 14px; }
   body.land #dialWrap { grid-area: dial; justify-self: center; }
   body.land #evWrap { grid-area: ev; }
-  body.land #shutter { grid-area: shut; }
+  body.land #shutWrap { grid-area: shut; }
   .engraved { font-size: 10px; letter-spacing: .26em; color: var(--engrave); opacity: .78; white-space: nowrap;
               text-shadow: 0 -1px 0 rgba(0,0,0,.95), 0 1px 0 rgba(255,255,255,.07); }
   .engraved.small { font-size: 8px; letter-spacing: .18em; opacity: .45; margin-top: -4px; white-space: normal;
@@ -123,6 +123,21 @@
   #shutter.down .cap { transform: translateY(2px) scale(.965);
                   box-shadow: 0 1px 1px rgba(0,0,0,.8), inset 0 1px 1px rgba(255,255,255,.8), inset 0 -1px 2px rgba(0,0,0,.35); }
 
+  /* ART / REAL slide switch under the shutter */
+  #shutWrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  #modeWrap { display: flex; flex-direction: column; align-items: stretch; gap: 5px; width: 60px;
+              touch-action: none; cursor: pointer; padding: 6px 8px; margin: -6px -8px; }
+  #modeLabs { display: flex; justify-content: space-between; }
+  .modeLab { font-size: 8px; letter-spacing: .16em; opacity: .38; transition: opacity .12s; }
+  .modeLab.on { opacity: .9; }
+  #mode { position: relative; width: 60px; height: 17px; border-radius: 9px; background: #040404;
+          box-shadow: inset 0 2px 4px rgba(0,0,0,.95), inset 0 0 0 1px rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.09); }
+  #modeKnob { position: absolute; top: 2px; left: 2px; width: 27px; height: 13px; border-radius: 7px; transition: left .1s ease-out;
+              background: repeating-linear-gradient(90deg, rgba(0,0,0,.28) 0 1px, rgba(255,255,255,.12) 1px 2.5px),
+                          linear-gradient(180deg, #f4f4f4, #a8a8a8 45%, #6e6e6e 55%, #d6d6d6);
+              box-shadow: 0 2px 3px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.8); }
+  #mode.real #modeKnob { left: 31px; }
+
   #err { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; pointer-events: none; text-align: center;
          padding-bottom: calc(10px + var(--sab)); font-size: 10px; letter-spacing: .2em; color: #e0604a; opacity: 0; }
 </style>
@@ -145,7 +160,13 @@
     </div>
     <div class="engraved" id="evLabel">EV ±0</div>
   </div>
-  <button id="shutter" aria-label="Take photo"><span class="well"></span><span class="collar"></span><span class="cap"></span></button>
+  <div id="shutWrap">
+    <button id="shutter" aria-label="Take photo"><span class="well"></span><span class="collar"></span><span class="cap"></span></button>
+    <div id="modeWrap" role="switch" aria-label="Art or real mode">
+      <div id="modeLabs"><span class="modeLab engraved" id="labArt">ART</span><span class="modeLab engraved" id="labReal">REAL</span></div>
+      <div id="mode"><div id="modeKnob"></div></div>
+    </div>
+  </div>
 </div>
 <div id="err"></div>
 
@@ -280,7 +301,7 @@ uniform vec2 uOut, uTexel, uCropOff, uCropScale, uSeed;
 uniform float uRot, uRef, uPortrait, uTilt, uExpo;
 uniform vec4 uView;
 uniform vec3 uRebate, uHoleCol;
-uniform float uHolePhase, uCorner;
+uniform float uHolePhase, uCorner, uFrameEdge;
 uniform vec3 uWB, uTS, uTH, uMix, uGam, uLift, uHalC, uStainC;
 uniform float uSat, uCS, uCH, uBlack, uWhite, uMono, uFade;
 uniform vec3 uBand[6];
@@ -346,7 +367,7 @@ void main(){
 
   float sdF = sdBox(F - vec2(18.0, 12.0), vec2(18.0, 12.0), uCorner);
   float rough = (vnoise(F * 5.0 + uSeed * 0.01) - 0.5) * 0.12;
-  float inFrame = 1.0 - smoothstep(-0.05, 0.07, sdF + rough);
+  float inFrame = mix(1.0, 1.0 - smoothstep(-0.05, 0.07, sdF + rough), uFrameEdge);
 
   vec3 c = vec3(0.0);
   if (inFrame > 0.0) {
@@ -500,6 +521,29 @@ const store = {
 };
 let stockIndex = Math.max(0, STOCKS.findIndex(x => x.id === store.get('stock', 'CN')));
 let ev = Math.max(-2, Math.min(2, parseFloat(store.get('ev', '0')) || 0));
+let mode = store.get('mode', 'art') === 'real' ? 'real' : 'art';
+
+/* REAL mode: the same camera, but a plain print. No film edge, sprocket
+ * holes, edge printing or crooked frame, and every effect pulled back a bit. */
+const realCache = new Map();
+function realOf(st) {
+  if (realCache.has(st)) return realCache.get(st);
+  const toward = (v, n, k) => n + (v - n) * k;
+  const r = Object.assign({}, st, {
+    real: true, edge: [0, 0, 0, 0], mark: null, corner: 0, tilt: 0,
+    wb: st.wb.map(v => toward(v, 1, 0.85)), sat: toward(st.sat, 1, 0.85),
+    cs: st.cs * 0.85, ch: st.ch * 0.85, black: st.black * 0.8, white: toward(st.white, 1, 0.8), fade: st.fade * 0.7,
+    tS: st.tS.map(v => v * 0.8), tH: st.tH.map(v => v * 0.8),
+    gam: st.gam.map(v => toward(v, 1, 0.8)), lift: st.lift.map(v => v * 0.8),
+    bands: st.bands.map(([h, sm, v]) => [h * 0.85, toward(sm, 1, 0.85), v * 0.85]),
+    ca: st.ca * 0.55, soft: st.soft * 0.6, vig: st.vig * 0.7, hal: st.hal * 0.8, bloom: st.bloom * 0.75,
+    grain: st.grain * 0.7, stain: st.stain * 0.5, dmg: st.dmg * 0.5,
+    leak: [st.leak[0] * 0.6, st.leak[1] * 0.6, st.leak[2], st.leak[3]],
+  });
+  realCache.set(st, r);
+  return r;
+}
+const look = (st) => (mode === 'real' ? realOf(st) : st);
 
 let stream = null, imageCapture = null, photoSettings = {}, takePhotoFailures = 0, caps = {};
 let hwEV = 0, busy = false, lastShot = 0, starting = false, wakeLock = null;
@@ -671,7 +715,7 @@ function drawPreviewOverlay() {
   if (!pvoCanvas.width) return;
   const ctx = pvoCanvas.getContext('2d');
   ctx.clearRect(0, 0, pvoCanvas.width, pvoCanvas.height);
-  const st = STOCKS[stockIndex];
+  const st = look(STOCKS[stockIndex]);
   drawOverlay(ctx, pvoCanvas.width, pvoCanvas.height, st, st.tilt * DEG, new Date());
 }
 
@@ -777,6 +821,23 @@ evEl.addEventListener('pointerdown', (e) => {
   stepEv(up ? 1 : -1);
 });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => evEl.addEventListener(t, () => evEl.classList.remove('up', 'down')));
+
+/* ------------------------------------------------------------------ *
+ *  ART / REAL switch
+ * ------------------------------------------------------------------ */
+const modeWrap = $('modeWrap'), modeEl = $('mode');
+function showMode() {
+  modeEl.classList.toggle('real', mode === 'real');
+  $('labArt').classList.toggle('on', mode === 'art');
+  $('labReal').classList.toggle('on', mode === 'real');
+  modeWrap.setAttribute('aria-checked', String(mode === 'real'));
+}
+modeWrap.addEventListener('pointerdown', (e) => {
+  e.preventDefault(); audio();
+  mode = mode === 'art' ? 'real' : 'art';
+  store.set('mode', mode);
+  showMode(); detent(); drawPreviewOverlay();
+});
 
 /* ------------------------------------------------------------------ *
  *  Camera
@@ -1064,7 +1125,7 @@ function render(r, o) {
   f('uRot', o.rot); f('uRef', g.s * 36 / 4000); f('uPortrait', g.portrait ? 1 : 0);
   f('uTilt', fx.tilt !== undefined ? fx.tilt : st.tilt * DEG); f('uExpo', o.expo || 0);
   v4('uView', g.v);
-  v3('uRebate', st.rebate); v3('uHoleCol', st.holes); f('uHolePhase', holePhase(st)); f('uCorner', st.corner);
+  v3('uRebate', st.rebate); v3('uHoleCol', st.holes); f('uHolePhase', holePhase(st)); f('uCorner', st.corner); f('uFrameEdge', st.real ? 0 : 1);
   v3('uWB', st.wb); v3('uTS', st.tS); v3('uTH', st.tH); v3('uGam', st.gam); v3('uLift', st.lift);
   v3('uMix', st.mix || [0.2126, 0.7152, 0.0722]);
   v3('uHalC', st.halC); v3('uStainC', st.stainC || [1, 1, 1]);
@@ -1139,7 +1200,7 @@ function startPreview() {
       gl.bindTexture(gl.TEXTURE_2D, pv.tex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
       render(pv, { sw: video.videoWidth, sh: video.videoHeight, rot: 0, ow: pvCanvas.width, oh: pvCanvas.height,
-                   stock: STOCKS[stockIndex], fx: PREVIEW_FX, expo: swEV() });
+                   stock: look(STOCKS[stockIndex]), fx: PREVIEW_FX, expo: swEV() });
     }
     next();
   }
@@ -1181,7 +1242,7 @@ function shoot() {
   if (!stream) { startCamera(); return; }
   busy = true; lastShot = now;
   shutterSound(); blackout();
-  const job = { stock: STOCKS[stockIndex], time: new Date(), expo: swEV() };
+  const job = { stock: look(STOCKS[stockIndex]), time: new Date(), expo: swEV() };
   grab()
     .then(({ bmp, rot }) => { job.bmp = bmp; job.rot = rot; queue.push(job); pump(); })
     .catch((e) => { console.error(e); error('CAPTURE FAILED'); })
@@ -1234,9 +1295,9 @@ if ('serviceWorker' in navigator && window.isSecureContext && !TESTING) {
 }
 
 /* for offline testing of the film look */
-window.__film = { STOCKS, develop, makeFx, seed: (n) => { rnd = mulberry32(n); } };
+window.__film = { STOCKS, develop, makeFx, realOf, seed: (n) => { rnd = mulberry32(n); } };
 
-buildDial(); setDial(); buildEvScale(); showEv(); layout(); showStock();
+buildDial(); setDial(); buildEvScale(); showEv(); showMode(); layout(); showStock();
 if (!TESTING) { startCamera(); keepAwake(); }
 })();
 </script>
