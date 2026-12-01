@@ -139,13 +139,15 @@
   #mode.real #modeKnob { left: 31px; }
 
   /* tap-to-update plate */
-  #update { position: fixed; left: 50%; top: calc(var(--sat) + 22px); transform: translateX(-50%); z-index: 8;
+  #plates { position: fixed; left: 50%; top: calc(var(--sat) + 22px); transform: translateX(-50%); z-index: 8;
+            display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .plate {
             font: 700 9px ui-monospace, Menlo, Consolas, monospace; letter-spacing: .2em; color: var(--engrave);
             padding: 9px 14px; border-radius: 14px; border: 0; cursor: pointer; white-space: nowrap;
             background: linear-gradient(180deg, #1d1d1d, #0b0b0b);
             box-shadow: 0 0 0 1.5px #8c8c8c, 0 0 0 2.5px #111, 0 6px 14px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.12);
             text-shadow: 0 -1px 0 #000; }
-  #update[hidden] { display: none; }
+  .plate[hidden] { display: none; }
 
   #err { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; pointer-events: none; text-align: center;
          padding-bottom: calc(10px + var(--sab)); font-size: 10px; letter-spacing: .2em; color: #e0604a; opacity: 0; }
@@ -178,7 +180,7 @@
   </div>
 </div>
 <div id="err"></div>
-<button id="update" hidden>NEW VERSION · TAP TO UPDATE</button>
+<div id="plates"><button id="update" class="plate" hidden>NEW VERSION · TAP TO UPDATE</button><button id="film" class="plate" hidden></button></div>
 
 <script>
 (() => {
@@ -789,6 +791,10 @@ dialBox.addEventListener('pointermove', (e) => {
 function endDrag(e) {
   if (!drag || e.pointerId !== drag.id) return;
   dialEl.classList.remove('dragging');
+  const r = dialBox.getBoundingClientRect().width / 2;
+  if (!drag.moved && Math.hypot(drag.x - drag.cx, drag.y - drag.cy) < r * 0.31 && FOLDERS && !TESTING) {
+    dialEl.classList.remove('dragging'); drag = null; loadFilm(true); return;   // centre cap: change film folder
+  }
   if (!drag.moved) dialRot += (drag.x < drag.cx ? 1 : -1) * STEP;   // tap left = back, right = forward
   dialRot = Math.round(dialRot / STEP) * STEP;
   setDial();
@@ -1218,17 +1224,90 @@ function startPreview() {
 }
 
 /* ------------------------------------------------------------------ *
- *  Save
+ *  Save. Photos are written straight into a folder you pick once (the
+ *  "film"), with no prompt per photo. Where folder access isn't
+ *  available, or the folder can't be written, they're downloaded instead.
  * ------------------------------------------------------------------ */
 const pad2 = (n) => String(n).padStart(2, '0');
-function save(blob, job) {
+function fileName(job) {
   const d = job.time;
-  const name = `FILM_${job.stock.id}_${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}_${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}.jpg`;
+  return `FILM_${job.stock.id}_${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}_` +
+         `${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}_${String(d.getMilliseconds()).padStart(3, '0')}.jpg`;
+}
+function download(blob, name) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url; a.download = name; a.style.display = 'none';
   document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 60000);
+}
+
+/* the chosen folder handle lives in IndexedDB so it survives restarts */
+const idb = {
+  db: null,
+  open() {
+    if (this.db) return this.db;
+    this.db = new Promise((res, rej) => {
+      const r = indexedDB.open('film35', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+    return this.db;
+  },
+  async get(k) { const db = await this.open(); return new Promise((res, rej) => { const r = db.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+  async set(k, v) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); },
+};
+
+const FOLDERS = 'showDirectoryPicker' in window;
+const filmEl = $('film');
+let filmDir = null, filmOk = false;
+async function filmPermission(ask) {
+  if (!filmDir) return false;
+  try {
+    const opts = { mode: 'readwrite' };
+    let p = await filmDir.queryPermission(opts);
+    if (p !== 'granted' && ask) p = await filmDir.requestPermission(opts);
+    return p === 'granted';
+  } catch (e) { return false; }
+}
+function showFilm() {
+  if (!FOLDERS || TESTING) { filmEl.hidden = true; return; }
+  filmEl.hidden = filmOk;
+  filmEl.textContent = filmDir ? `TAP TO RE-OPEN FILM · ${filmDir.name.toUpperCase()}` : 'LOAD FILM · CHOOSE WHERE PHOTOS GO';
+}
+async function loadFilm(choose) {               // call from a tap
+  try {
+    if (choose || !filmDir) {
+      filmDir = await window.showDirectoryPicker({ id: 'film35', mode: 'readwrite', startIn: 'pictures' });
+      await idb.set('filmDir', filmDir);
+    }
+    filmOk = await filmPermission(true);
+  } catch (e) { /* picker cancelled */ }
+  showFilm();
+}
+async function initFilm() {
+  if (!FOLDERS) return;
+  try { filmDir = (await idb.get('filmDir')) || null; } catch (e) {}
+  filmOk = await filmPermission(false);
+  showFilm();
+}
+filmEl.addEventListener('click', () => loadFilm(false));
+
+async function save(blob, job) {
+  const name = fileName(job);
+  if (filmDir && filmOk) {
+    try {
+      const fh = await filmDir.getFileHandle(name, { create: true });
+      const w = await fh.createWritable();
+      await w.write(blob); await w.close();
+      return;
+    } catch (e) {
+      console.error(e);
+      filmOk = false; showFilm();
+      error('FILM FOLDER UNAVAILABLE · DOWNLOADED');
+    }
+  }
+  download(blob, name);
 }
 
 const queue = []; let developing = false;
@@ -1237,7 +1316,7 @@ async function pump() {
   developing = true;
   while (queue.length) {
     const job = queue.shift();
-    try { save(await develop(job), job); }
+    try { await save(await develop(job), job); }
     catch (e) { console.error(e); error('DEVELOP FAILED'); }
   }
   developing = false;
@@ -1252,6 +1331,7 @@ function shoot() {
   if (!stream) { startCamera(); return; }
   busy = true; lastShot = now;
   shutterSound(); blackout();
+  if (filmDir && !filmOk) filmPermission(true).then((ok) => { filmOk = ok; showFilm(); });
   const job = { stock: look(STOCKS[stockIndex]), time: new Date(), expo: swEV() };
   grab()
     .then(({ bmp, rot }) => { job.bmp = bmp; job.rot = rot; queue.push(job); pump(); })
@@ -1316,7 +1396,7 @@ if ('serviceWorker' in navigator && window.isSecureContext && !TESTING) {
 window.__film = { STOCKS, develop, makeFx, realOf, seed: (n) => { rnd = mulberry32(n); } };
 
 buildDial(); setDial(); buildEvScale(); showEv(); showMode(); layout(); showStock();
-if (!TESTING) { startCamera(); keepAwake(); }
+if (!TESTING) { startCamera(); keepAwake(); initFilm(); }
 })();
 </script>
 </body>

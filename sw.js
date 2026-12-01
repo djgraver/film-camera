@@ -10,7 +10,7 @@
  * RELEASE CHECKLIST: bump VERSION on every release, and keep PRECACHE in
  * step with the files the app uses.
  */
-const VERSION = 'v7';
+const VERSION = 'v8';
 const CACHE = `film35-${VERSION}`;
 const PRECACHE = [
   './',

@@ -3,7 +3,8 @@
 A 35mm film camera for the phone, built as a web page and wrapped in Hermit.
 
 - Live viewfinder at the top of the phone (left or right side when turned sideways), showing the film look as you shoot.
-- Taking a photo plays a shutter sound and blacks out the viewfinder. No preview, no gallery: photos go to Downloads as `FILM_<profile>_<date>.jpg`.
+- Taking a photo plays a shutter sound and blacks out the viewfinder. No preview, no gallery.
+- **Loading film:** on first launch a **LOAD FILM** plate asks you to pick a folder once (for example a new `35` folder inside Pictures). Every photo is then written straight into it as `FILM_<profile>_<date>_<time>.jpg`, with no prompt per photo. Tap the **FILM** cap in the middle of the dial to change the folder. If Android asks again after a restart, the next shutter press re-grants access. Where folder access isn't available, photos are downloaded instead.
 - Camera-body controls on tolex that changes colour with the camera (oxblood, black, tan, navy, teal, dusty rose, olive, gunmetal): a knurled film dial, an exposure-compensation rocker (−2 to +2 EV in ⅓ stops) and a chrome shutter release.
 
 ## Profiles
