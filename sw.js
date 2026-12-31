@@ -7,14 +7,18 @@
  * - Activate: delete old caches and take control of open pages.
  * - A new version waits until the page asks for it ("tap to update").
  *
- * RELEASE CHECKLIST: bump VERSION on every release, and keep PRECACHE in
- * step with the files the app uses.
+ * RELEASE CHECKLIST: bump VERSION on every release (and the V-number engraved
+ * on the options plate in index.html), and keep PRECACHE in step with the
+ * files the app uses.
  */
-const VERSION = 'v8';
+const VERSION = 'v9';
 const CACHE = `film35-${VERSION}`;
 const PRECACHE = [
   './',
   'index.html',
+  'film.js',
+  'develop.js',
+  'tolex.webp',
   'manifest.webmanifest',
   'icons/icon.svg',
   'icons/icon-maskable.svg',
@@ -83,7 +87,9 @@ self.addEventListener('fetch', (e) => {
   }
 
   e.respondWith((async () => {
-    const hit = await caches.match(req, { cacheName: CACHE, ignoreSearch: true });
+    /* the app can be opened at a deeper address, where film.js becomes some/route/film.js */
+    const own = PRECACHE.find((p) => p !== './' && url.pathname.endsWith('/' + p));
+    const hit = await caches.match(own ? scoped(own) : req, { cacheName: CACHE, ignoreSearch: true });
     if (hit) return hit;
     try { return await fetchWithTimeout(req); }
     catch (err) { return new Response('', { status: 504, statusText: 'Offline' }); }
