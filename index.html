@@ -48,7 +48,7 @@
          text-align: center; font-size: 11px; letter-spacing: .2em; opacity: .75; display: none; pointer-events: none; }
 
   /* control deck */
-  #ctrl { position: absolute; display: flex; align-items: center; justify-content: space-evenly; }
+  #ctrl { position: absolute; box-sizing: border-box; padding-bottom: 6px; display: flex; align-items: center; justify-content: space-evenly; }
   body.land #ctrl { display: grid; grid-template-columns: auto auto; grid-template-areas: "dial dial" "ev shut";
                     justify-content: center; align-content: center; column-gap: calc(var(--S) * .45); row-gap: 14px; }
   body.land #dialWrap { grid-area: dial; justify-self: center; }
@@ -56,8 +56,7 @@
   body.land #shutWrap { grid-area: shut; }
   .engraved { font-size: 10px; letter-spacing: .26em; color: var(--engrave); opacity: .78; white-space: nowrap;
               text-shadow: 0 -1px 0 rgba(0,0,0,.95), 0 1px 0 rgba(255,255,255,.07); }
-  .engraved.small { font-size: 8px; letter-spacing: .18em; opacity: .45; margin-top: -4px; white-space: normal;
-                    text-align: center; max-width: calc(var(--D) * 1.45); line-height: 1.5; }
+  .engraved.small { font-size: 8px; letter-spacing: .06em; opacity: .5; margin-top: -4px; }
 
   /* film-simulation dial */
   #dialWrap { display: flex; flex-direction: column; align-items: center; gap: 9px; }
@@ -125,14 +124,14 @@
   #shutter.down .cap { transform: translateY(2px) scale(.965);
                   box-shadow: 0 1px 1px rgba(0,0,0,.8), inset 0 1px 1px rgba(255,255,255,.8), inset 0 -1px 2px rgba(0,0,0,.35); }
 
-  /* ART / REAL slide switch under the shutter */
-  #shutWrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-  #modeWrap { display: flex; flex-direction: column; align-items: stretch; gap: 5px; width: 60px;
-              touch-action: none; cursor: pointer; padding: 6px 8px; margin: -6px -8px; }
-  #modeLabs { display: flex; justify-content: space-between; }
-  .modeLab { font-size: 8px; letter-spacing: .16em; opacity: .38; transition: opacity .12s; }
+  #shutWrap { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+
+  /* ART / REAL slide switch under the dial */
+  #modeWrap { display: flex; align-items: center; gap: 8px; touch-action: none; cursor: pointer; padding: 10px 8px; margin: -8px -8px -10px; }
+  .modeLab:first-child { width: 32px; text-align: right; } .modeLab:last-child { width: 32px; }      /* keeps the switch centred */
+  .modeLab { font-size: 9px; letter-spacing: .12em; opacity: .42; transition: opacity .12s; }
   .modeLab.on { opacity: .9; }
-  #mode { position: relative; width: 60px; height: 17px; border-radius: 9px; background: #040404;
+  #mode { position: relative; flex: none; width: 60px; height: 17px; border-radius: 9px; background: #040404;
           box-shadow: inset 0 2px 4px rgba(0,0,0,.95), inset 0 0 0 1px rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.09); }
   #modeKnob { position: absolute; top: 2px; left: 2px; width: 27px; height: 13px; border-radius: 7px; transition: left .1s ease-out;
               background: repeating-linear-gradient(90deg, rgba(0,0,0,.28) 0 1px, rgba(255,255,255,.12) 1px 2.5px),
@@ -152,7 +151,8 @@
   .plate[hidden] { display: none; }
 
   /* options cogwheel: a machined gear let into the body, with a jewel lamp */
-  #cogWrap { position: absolute; width: 54px; height: 54px; }
+  #cogWrap { position: relative; width: 54px; height: 54px; }
+  body.land #cogWrap { position: fixed; }
   #cog { position: absolute; inset: 0; border: 0; padding: 0; background: none; outline: none; cursor: pointer; border-radius: 50%; touch-action: manipulation; }
   #cog::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: radial-gradient(circle, #0b0b0b 55%, #000 72%);
                  box-shadow: inset 0 3px 6px #000, 0 1px 0 rgba(255,255,255,.14), 0 -1px 0 rgba(0,0,0,.8); }
@@ -225,6 +225,9 @@
     <div id="dialBox"><div id="dial"></div><div id="dialGloss"></div></div>
     <div id="stock" class="engraved"></div>
     <div id="camera" class="engraved small"></div>
+    <div id="modeWrap" role="switch" aria-label="Art or real mode">
+      <span class="modeLab engraved" id="labArt">ART</span><div id="mode"><div id="modeKnob"></div></div><span class="modeLab engraved" id="labReal">REAL</span>
+    </div>
   </div>
   <div id="evWrap">
     <div id="evRow">
@@ -237,13 +240,9 @@
   </div>
   <div id="shutWrap">
     <button id="shutter" aria-label="Take photo"><span class="well"></span><span class="collar"></span><span class="cap"></span></button>
-    <div id="modeWrap" role="switch" aria-label="Art or real mode">
-      <div id="modeLabs"><span class="modeLab engraved" id="labArt">ART</span><span class="modeLab engraved" id="labReal">REAL</span></div>
-      <div id="mode"><div id="modeKnob"></div></div>
-    </div>
+    <div id="cogWrap"><button id="cog" aria-label="Options"><span id="cogWheel"></span></button><span id="lamp"></span></div>
   </div>
 </div>
-<div id="cogWrap"><button id="cog" aria-label="Options"><span id="cogWheel"></span></button><span id="lamp"></span></div>
 <div id="options" role="dialog" aria-modal="true" aria-label="Options" inert>
   <div id="plate">
     <i class="screw"></i><i class="screw"></i><i class="screw"></i><i class="screw"></i>
@@ -256,7 +255,7 @@
     <button id="optPick" class="key"></button>
     <p id="optHint"></p>
     <button id="optClose" class="key">BACK TO CAMERA</button>
-    <div class="cut tiny">35 · V9</div>
+    <div class="cut tiny">35 · V10</div>
   </div>
 </div>
 <div id="err"></div>
@@ -381,18 +380,18 @@ function layout() {
   const W = innerWidth, H = innerHeight, cs = getComputedStyle(probe);
   const sT = parseFloat(cs.paddingTop) || 0, sB = parseFloat(cs.paddingBottom) || 0;
   const sL = parseFloat(cs.paddingLeft) || 0, sR = parseFloat(cs.paddingRight) || 0;
-  const pad = 14, land = W > H;
+  const pad = 8, land = W > H;
   document.body.classList.toggle('land', land);
   let vx, vy, vw, vh, cx, cy, cw, ch, D, S, E;
   if (!land) {
-    const minCtrl = Math.max(228, H * 0.25);
+    const minCtrl = 200;
     vw = W - sL - sR - pad * 2; vh = vw * 1.5;
     const maxH = H - sT - sB - pad * 2 - minCtrl;
     if (vh > maxH) { vh = maxH; vw = vh / 1.5; }
     vx = (W - vw) / 2; vy = sT + pad;
-    cx = sL; cy = vy + vh + pad; cw = W - sL - sR; ch = H - sB - cy - 40;     // the cogwheel sits in the strip below
-    D = clamp(Math.min(ch * 0.9 - 56, cw * 0.32), 70, 124);
-    S = clamp(Math.min(ch * 0.6, cw * 0.25), 60, 104);
+    cx = sL; cy = vy + vh + pad; cw = W - sL - sR; ch = H - sB - cy;
+    D = clamp(Math.min(ch - 100, cw * 0.32), 70, 124);
+    S = clamp(Math.min(ch - 84, cw * 0.25), 60, 104);
     E = clamp(Math.min(S * 0.42, (ch - 40) / 2.6), 28, 42);
   } else {
     const minCtrl = Math.max(190, W * 0.24);
@@ -410,9 +409,9 @@ function layout() {
   }
   Object.assign(vf.style, { left: px(vx), top: px(vy), width: px(vw), height: px(vh) });
   Object.assign(ctrl.style, { left: px(cx), top: px(cy), width: px(cw), height: px(ch) });
-  /* cogwheel in a corner of the body, clear of the other controls */
-  const C = land ? clamp(cw * 0.25, 44, 54) : clamp(W * 0.15, 50, 60), outer = land && vx > cx ? sL + 10 : W - sR - C - 12;
-  Object.assign($('cogWrap').style, { left: px(outer), top: px(land ? sT + 12 : H - sB - C - 10), width: px(C), height: px(C) });
+  /* the cogwheel */
+  const C = land ? clamp(cw * 0.25, 44, 54) : 54;           // under the shutter, or in the outer corner when turned sideways
+  Object.assign($('cogWrap').style, { left: land ? px(vx > cx ? sL + 8 : W - sR - C - 8) : '', top: land ? px(sT + 8) : '', width: px(C), height: px(C) });
   const root = document.documentElement.style;
   root.setProperty('--D', px(D)); root.setProperty('--S', px(S)); root.setProperty('--E', px(E));
   vfSize = [vw, vh];
@@ -1057,9 +1056,10 @@ function route() {
   const open = atOptions();
   if (open === optionsOpen) return;
   optionsOpen = open;
-  if (open) showOptions(); else cogEl.focus({ preventScroll: true });
+  if (open) showOptions();
   optEl.classList.toggle('open', open); optEl.inert = !open;
-  $('ctrl').inert = open;
+  ctrl.inert = open;
+  if (!open) cogEl.focus({ preventScroll: true });
   if (open) $('optClose').focus({ preventScroll: true });
 }
 function openOptions() { if (!atOptions()) { history.pushState({ options: true }, '', '#/options'); route(); } }

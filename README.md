@@ -34,7 +34,7 @@ The viewfinder shows the film edge, leaks and stains of the frame you're about t
 
 ### ART / REAL switch
 
-The slide switch under the shutter changes how the photo is printed:
+The slide switch under the dial changes how the photo is printed:
 
 - **ART** puts the frame on a strip of 35mm film: rebate, sprocket holes, edge printing and a slightly crooked frame.
 - **REAL** gives a plain full-frame print with no film edge, and pulls every effect back a little (colour, grain, lens faults, leaks, dust and scratches). The marks still change with every shot.

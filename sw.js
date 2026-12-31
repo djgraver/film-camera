@@ -11,7 +11,7 @@
  * on the options plate in index.html), and keep PRECACHE in step with the
  * files the app uses.
  */
-const VERSION = 'v9';
+const VERSION = 'v10';
 const CACHE = `film35-${VERSION}`;
 const PRECACHE = [
   './',

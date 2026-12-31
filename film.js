@@ -42,7 +42,7 @@ const STOCKS = [
     bands: [[-10, 1.25, -0.06], [-12, 0.9, 0], [28, 0.75, -0.12], [-4, 1.0, -0.04], [-10, 0.95, -0.1], [-6, 0.9, 0]],
     tolex: '#6e2420', kelvin: 5500, ca: 0.0018, soft: 0.006, vig: 0.38, hal: 0.16, halR: 0.006, halC: [1.0, 0.32, 0.12], bloom: 0.06,
     grain: 0.17, gsize: 2.1, cgrain: 0.55,
-    edge: [3.1, 0, 0, 0], rebate: [0.035, 0.022, 0.016], holes: [0.93, 0.86, 0.76], corner: 0.45,
+    edge: [2.6, 0, 0, 0], rebate: [0.035, 0.022, 0.016], holes: [0.93, 0.86, 0.76], corner: 0.45,
     mark: { text: ['CN 400', 'CN 400'], color: '#ff9a3a', bars: true }, date: true,
     leaks: [[0, 0.84, 9, 0.8, 0.3]], leakC: [[1.0, 0.45, 0.08], [1.0, 0.15, 0.05]], slip: [1.3, 0.5],
     stain: 0.0, dmg: 1.0, tilt: 0.0 },
@@ -53,7 +53,7 @@ const STOCKS = [
     bands: [[6, 0.95, -0.1], [-10, 0.6, -0.04], [-18, 0.5, -0.1], [-8, 0.7, -0.1], [-14, 0.85, -0.2], [0, 0.6, 0]],
     tolex: '#2a2a2a', kelvin: 5500, ca: 0.0007, soft: 0.002, vig: 0.55, hal: 0.05, halR: 0.004, halC: [1.0, 0.5, 0.3], bloom: 0.0,
     grain: 0.13, gsize: 1.5, cgrain: 0.25,
-    edge: [3.4, 3.4, 1.5, 1.5], rebate: [0.012, 0.012, 0.012], holes: [0.97, 0.96, 0.92], corner: 0.25,
+    edge: [2.85, 2.85, 1.0, 1.0], rebate: [0.012, 0.012, 0.012], holes: [0.97, 0.96, 0.92], corner: 0.25,
     mark: { text: ['64', 'SAFETY FILM'], color: '#e8e0c8' }, date: false,
     leaks: [], leakC: [[1, 1, 1], [1, 1, 1]], slip: [0.9, 0.2],
     stain: 0.0, dmg: 1.6, tilt: 0.25 },
@@ -64,7 +64,7 @@ const STOCKS = [
     bands: [[6, 1.1, 0], [-8, 1.2, 0.04], [-22, 0.65, -0.04], [-6, 0.8, 0], [10, 0.7, -0.04], [0, 0.85, 0]],
     tolex: '#8a5a34', kelvin: 5500, ca: 0.0025, soft: 0.02, vig: 0.45, hal: 0.22, halR: 0.01, halC: [1.0, 0.55, 0.15], bloom: 0.18,
     grain: 0.2, gsize: 2.5, cgrain: 0.6,
-    edge: [0, 2.9, 0, 0], rebate: [0.05, 0.03, 0.015], holes: [0.95, 0.85, 0.65], corner: 1.1,
+    edge: [0, 2.45, 0, 0], rebate: [0.05, 0.03, 0.015], holes: [0.95, 0.85, 0.65], corner: 1.1,
     mark: { text: ['NN 200', '200-2'], color: '#ffb050', bars: true }, date: false,
     leaks: [[3, 0.3, 12, 1.0, 0.25], [1, 0.12, 5, 0.6, 0.8]], leakC: [[1.0, 0.65, 0.15], [1.0, 0.3, 0.1]], slip: [1.9, 0.9],
     stain: 0.35, stainC: [1.0, 0.85, 0.6], dmg: 1.3, tilt: 0.45 },
@@ -75,7 +75,7 @@ const STOCKS = [
     bands: [[-2, 1.2, -0.04], [0, 1.1, 0], [4, 1.2, -0.06], [0, 1.15, -0.04], [-4, 1.25, -0.1], [0, 1.1, 0]],
     tolex: '#2a3a62', kelvin: 5500, ca: 0.0006, soft: 0.002, vig: 0.22, hal: 0.06, halR: 0.004, halC: [1.0, 0.4, 0.2], bloom: 0.0,
     grain: 0.1, gsize: 1.3, cgrain: 0.3,
-    edge: [2.6, 2.6, 0.9, 0.9], rebate: [0.01, 0.01, 0.014], holes: [0.96, 0.97, 1.0], corner: 0.2,
+    edge: [2.2, 2.2, 0.6, 0.6], rebate: [0.01, 0.01, 0.014], holes: [0.96, 0.97, 1.0], corner: 0.2,
     mark: { text: ['RDP', '100'], color: '#d8e4ff' }, date: false,
     leaks: [[2, 0.92, 4, 0.35, 0.4]], leakC: [[1.0, 0.5, 0.2], [1.0, 0.8, 0.5]], slip: [0.7, 0.1],
     stain: 0.0, dmg: 0.6, tilt: 0.0 },
@@ -86,18 +86,18 @@ const STOCKS = [
     bands: [[-6, 1.3, -0.08], [4, 1.35, 0.04], [14, 1.4, -0.12], [8, 1.35, -0.06], [10, 1.3, -0.15], [0, 1.3, -0.06]],
     tolex: '#24675e', kelvin: 5500, ca: 0.006, soft: 0.03, vig: 0.75, hal: 0.1, halR: 0.008, halC: [1.0, 0.25, 0.25], bloom: 0.05,
     grain: 0.15, gsize: 1.9, cgrain: 0.5,
-    edge: [3.8, 3.8, 0, 0], rebate: [0.02, 0.01, 0.03], holes: [1.0, 0.95, 0.85], corner: 0.6,
+    edge: [3.2, 3.2, 0, 0], rebate: [0.02, 0.01, 0.03], holes: [1.0, 0.95, 0.85], corner: 0.6,
     mark: null, date: false,
     leaks: [[1, 0.14, 10, 1.05, 0.2], [3, 0.7, 7, 0.75, 0.8]], leakC: [[1.0, 0.1, 0.25], [1.0, 0.55, 0.0]], slip: [2.0, 1.2],
     stain: 0.0, dmg: 0.8, tilt: 0.7 },
 
-  { id: 'AS', name: 'ASTIA', camera: 'compact · expired portrait + soft filter',
+  { id: 'AS', name: 'ASTIA', camera: 'compact · expired portrait',
     wb: [1.04, 0.98, 1.0], sat: 0.85, cs: -0.05, ch: -0.25, black: 0.11, white: 0.95, fade: 0.14,
     tS: [0.05, -0.02, 0.06], tH: [0.06, 0.02, 0.0], gam: [0.95, 1.02, 0.97], lift: [0.03, 0.0, 0.03],
     bands: [[4, 0.9, 0.08], [-6, 0.85, 0.06], [12, 0.7, 0.0], [0, 0.8, 0.04], [-8, 0.9, 0.04], [-4, 1.1, 0.04]],
     tolex: '#8a4a56', kelvin: 5500, ca: 0.0015, soft: 0.012, vig: 0.2, hal: 0.12, halR: 0.012, halC: [1.0, 0.6, 0.6], bloom: 0.35,
     grain: 0.16, gsize: 2.3, cgrain: 0.6,
-    edge: [3.0, 0, 0, 0], rebate: [0.04, 0.025, 0.03], holes: [0.95, 0.88, 0.86], corner: 0.5,
+    edge: [2.5, 0, 0, 0], rebate: [0.04, 0.025, 0.03], holes: [0.95, 0.88, 0.86], corner: 0.5,
     mark: { text: ['AS 160', 'AS 160'], color: '#ffa070', bars: true }, date: true,
     leaks: [[2, 0.35, 11, 0.65, 0.35]], leakC: [[1.0, 0.45, 0.55], [1.0, 0.75, 0.5]], slip: [1.2, 0.4],
     stain: 0.5, stainC: [1.0, 0.75, 0.9], dmg: 1.0, tilt: 0.15 },
@@ -108,7 +108,7 @@ const STOCKS = [
     bands: [[2, 1.1, 0], [-10, 1.0, 0], [30, 0.6, -0.08], [-6, 1.05, -0.04], [-12, 1.0, -0.08], [0, 0.8, 0]],
     tolex: '#4a5232', kelvin: 4300, ca: 0.0012, soft: 0.006, vig: 0.3, hal: 0.55, halR: 0.009, halC: [1.0, 0.12, 0.04], bloom: 0.08,
     grain: 0.16, gsize: 1.9, cgrain: 0.45,
-    edge: [3.0, 3.0, 1.2, 1.2], rebate: [0.015, 0.012, 0.012], holes: [0.9, 0.92, 0.95], corner: 0.3,
+    edge: [2.5, 2.5, 0.8, 0.8], rebate: [0.015, 0.012, 0.012], holes: [0.9, 0.92, 0.95], corner: 0.3,
     mark: { text: ['800T 5219', 'EASTERN'], color: '#ffcf70', bars: true }, date: false,
     leaks: [[3, 0.8, 7, 0.8, 0.3]], leakC: [[1.0, 0.2, 0.05], [1.0, 0.5, 0.1]], slip: [1.0, 0.15],
     stain: 0.0, dmg: 1.2, tilt: 0.2 },
@@ -119,7 +119,7 @@ const STOCKS = [
     tS: [0, 0, 0], tH: [0, 0, 0], gam: [1, 1, 1], lift: [0, 0, 0], bands: [N, N, N, N, N, N],
     tolex: '#4a4c50', kelvin: 5500, ca: 0.0, soft: 0.008, vig: 0.5, hal: 0.08, halR: 0.007, halC: [1, 1, 1], bloom: 0.05,
     grain: 0.3, gsize: 2.8, cgrain: 0,
-    edge: [0, 3.3, 1.6, 0], rebate: [0.01, 0.01, 0.01], holes: [0.92, 0.92, 0.92], corner: 0.3,
+    edge: [0, 2.75, 1.1, 0], rebate: [0.01, 0.01, 0.01], holes: [0.92, 0.92, 0.92], corner: 0.3,
     mark: { text: ['1600 PUSH', 'SAFETY'], color: '#f2f2f2' }, date: false,
     leaks: [[0, 0.55, 5, 0.5, 0.0]], leakC: [[1.0, 0.95, 0.85], [1.0, 1.0, 1.0]], slip: [1.5, 0.7],
     stain: 0.15, stainC: [0.85, 0.85, 0.85], dmg: 2.2, tilt: 0.35 },
@@ -183,16 +183,16 @@ function filmPos(st, roll, n) {
  *    run    scratches along the film [from, to]  cut    scratches across it [from, to]
  *    dust   specks [from, to]   hair  fibres     ring   drying marks   kink  crescent creases */
 const WEAR = [
-  { name: 'light scuffs',   rough: [0.14, 5],   chip: 0.1, scuff: 0.7, grime: 0.2, flake: 0.0, crack: 0.0, tram: 0.2, run: [1, 1], cut: [0, 1], dust: [2, 4],  hair: 0, ring: 0, kink: 0 },
-  { name: 'filed gate',     rough: [0.95, 1.6], chip: 0.2, scuff: 0.4, grime: 0.3, flake: 0.1, crack: 0.0, tram: 0.0, run: [0, 1], cut: [1, 2], dust: [3, 5],  hair: 0, ring: 0, kink: 0 },
-  { name: 'tramlines',      rough: [0.16, 5],   chip: 0.1, scuff: 0.5, grime: 0.2, flake: 0.0, crack: 0.0, tram: 1.0, run: [3, 3], cut: [0, 0], dust: [1, 3],  hair: 0, ring: 0, kink: 0 },
-  { name: 'torn holes',     rough: [0.25, 3.5], chip: 1.0, scuff: 0.6, grime: 0.3, flake: 0.0, crack: 0.6, tram: 0.1, run: [1, 2], cut: [0, 1], dust: [2, 4],  hair: 0, ring: 0, kink: 1 },
-  { name: 'grimy',          rough: [0.3, 3],    chip: 0.2, scuff: 0.3, grime: 1.0, flake: 0.0, crack: 0.0, tram: 0.2, run: [0, 1], cut: [0, 1], dust: [7, 10], hair: 0, ring: 1, kink: 0 },
-  { name: 'lifting',        rough: [0.45, 2.4], chip: 0.2, scuff: 0.3, grime: 0.3, flake: 1.0, crack: 0.1, tram: 0.0, run: [1, 1], cut: [1, 2], dust: [3, 5],  hair: 0, ring: 0, kink: 0 },
-  { name: 'drying marks',   rough: [0.15, 5],   chip: 0.0, scuff: 0.2, grime: 0.6, flake: 0.0, crack: 0.0, tram: 0.0, run: [0, 1], cut: [0, 1], dust: [2, 5],  hair: 0, ring: 2, kink: 0 },
-  { name: 'hair in gate',   rough: [0.22, 4],   chip: 0.1, scuff: 0.4, grime: 0.4, flake: 0.0, crack: 0.0, tram: 0.1, run: [1, 1], cut: [0, 0], dust: [4, 7],  hair: 2, ring: 0, kink: 0 },
-  { name: 'creased',        rough: [0.35, 2],   chip: 0.4, scuff: 0.7, grime: 0.3, flake: 0.2, crack: 0.3, tram: 0.1, run: [1, 1], cut: [0, 1], dust: [2, 4],  hair: 0, ring: 0, kink: 2 },
-  { name: 'dragged',        rough: [0.6, 3],    chip: 0.5, scuff: 1.0, grime: 0.6, flake: 0.3, crack: 0.3, tram: 0.6, run: [2, 3], cut: [2, 3], dust: [4, 7],  hair: 1, ring: 0, kink: 0 },
+  { name: 'light scuffs',   rough: [0.05, 5],    chip: 0.05, scuff: 0.7, grime: 0.2, flake: 0.0, crack: 0.0, tram: 0.2, run: [1, 1], cut: [0, 1], dust: [2, 4],  hair: 0, ring: 0, kink: 0 },
+  { name: 'filed gate',     rough: [0.16, 1.3],  chip: 0.1, scuff: 0.4, grime: 0.3, flake: 0.1, crack: 0.0, tram: 0.0, run: [0, 1], cut: [1, 2], dust: [3, 5],  hair: 0, ring: 0, kink: 0 },
+  { name: 'tramlines',      rough: [0.05, 5],    chip: 0.05, scuff: 0.5, grime: 0.2, flake: 0.0, crack: 0.0, tram: 1.0, run: [3, 3], cut: [0, 0], dust: [1, 3],  hair: 0, ring: 0, kink: 0 },
+  { name: 'torn holes',     rough: [0.08, 3.5],  chip: 0.6, scuff: 0.6, grime: 0.3, flake: 0.0, crack: 0.6, tram: 0.1, run: [1, 2], cut: [0, 1], dust: [2, 4],  hair: 0, ring: 0, kink: 1 },
+  { name: 'grimy',          rough: [0.09, 3],    chip: 0.1, scuff: 0.3, grime: 1.0, flake: 0.0, crack: 0.0, tram: 0.2, run: [0, 1], cut: [0, 1], dust: [7, 10], hair: 0, ring: 1, kink: 0 },
+  { name: 'lifting',        rough: [0.12, 2.4],  chip: 0.1, scuff: 0.3, grime: 0.3, flake: 0.7, crack: 0.1, tram: 0.0, run: [1, 1], cut: [1, 2], dust: [3, 5],  hair: 0, ring: 0, kink: 0 },
+  { name: 'drying marks',   rough: [0.05, 5],    chip: 0.0, scuff: 0.2, grime: 0.6, flake: 0.0, crack: 0.0, tram: 0.0, run: [0, 1], cut: [0, 1], dust: [2, 5],  hair: 0, ring: 2, kink: 0 },
+  { name: 'hair in gate',   rough: [0.07, 4],    chip: 0.05, scuff: 0.4, grime: 0.4, flake: 0.0, crack: 0.0, tram: 0.1, run: [1, 1], cut: [0, 0], dust: [4, 7],  hair: 2, ring: 0, kink: 0 },
+  { name: 'creased',        rough: [0.1, 2],     chip: 0.15, scuff: 0.7, grime: 0.3, flake: 0.1, crack: 0.3, tram: 0.1, run: [1, 1], cut: [0, 1], dust: [2, 4],  hair: 0, ring: 0, kink: 2 },
+  { name: 'dragged',        rough: [0.16, 2.6],  chip: 0.25, scuff: 1.0, grime: 0.6, flake: 0.2, crack: 0.3, tram: 0.6, run: [2, 3], cut: [2, 3], dust: [4, 7],  hair: 1, ring: 0, kink: 0 },
 ];
 const wearOrder = {};
 function wearFor(st, n) {
@@ -389,14 +389,14 @@ vec3 rebateAt(vec2 F, float sdF){
 
   /* sprocket holes, some of them torn */
   float id = floor(X.x / 4.75);
-  vec2 h = vec2(mod(X.x, 4.75) - 2.375, F.y - (side > 0.5 ? 27.0 : -3.0));
+  vec2 h = vec2(mod(X.x, 4.75) - 2.375, F.y - (side > 0.5 ? 26.65 : -2.65));
   float r1 = hash12(vec2(id * 1.7 + side * 31.0, S.x)), r2 = hash12(vec2(id * 2.3 + side * 17.0, S.y));
   float sdH = sdBox(h, vec2(1.4, 0.99), 0.45);
-  sdH -= uW0.z * max(0.0, vnoise(X * 2.4 + S) - 0.45) * 0.9;
+  sdH -= uW0.z * max(0.0, vnoise(X * 2.4 + S) - 0.5) * 0.3;
   vec2 cn = vec2(r1 > 0.5 ? 1.3 : -1.3, (side > 0.5 ? -1.0 : 1.0) * 0.85);   /* the corner nearest the picture */
-  if (r2 < uW0.z * 0.55) {
+  if (r2 < uW0.z * 0.5 - 0.06) {
     vec2 tq = (h - cn) * vec2(sign(cn.x), sign(cn.y));
-    float tear = max(-min(tq.x + 0.3, tq.y + 0.3), tq.x * 0.9 + tq.y * 1.3 - 0.35 - 0.75 * r1) + (vnoise(X * 6.0 + S) - 0.5) * 0.3
+    float tear = max(-min(tq.x + 0.3, tq.y + 0.3), tq.x * 0.9 + tq.y * 1.3 - 0.25 - 0.45 * r1) + (vnoise(X * 5.0 + S) - 0.5) * 0.12
                + 1.5 * smoothstep(1.9, 2.3, abs(h.x));
     sdH = min(sdH, tear);
   }
@@ -404,7 +404,7 @@ vec3 rebateAt(vec2 F, float sdF){
     vec2 cq = h - cn; float ca = 0.5 + 1.1 * r2;
     vec2 cd = vec2(cos(ca) * sign(cn.x), sin(ca) * sign(cn.y)); float al = dot(cq, cd);
     float off = abs(dot(cq, vec2(-cd.y, cd.x)) + (vnoise(vec2(al * 4.0, id)) - 0.5) * 0.3);
-    float len = 0.7 + 1.5 * r2;
+    float len = 0.5 + 0.9 * r2;
     rb += (1.0 - smoothstep(0.02, 0.07, off)) * step(0.0, al) * (1.0 - smoothstep(len * 0.6, len, al)) * uHoleCol * 0.75;
   }
   float hole = 1.0 - smoothstep(-0.04, 0.05, sdH);
@@ -414,8 +414,8 @@ vec3 rebateAt(vec2 F, float sdF){
   rb = mix(rb, hc, hole);
 
   /* emulsion lifting off next to the picture */
-  float fl = smoothstep(0.56, 0.66, vnoise(X * 2.2 + S.yx) * 0.7 + vnoise(X * 7.0 + S) * 0.3 - max(sdF, 0.0) * 0.16);
-  rb = mix(rb, uFlakeCol * (0.55 + 0.4 * vnoise(X * 9.0)), fl * uW1.y * 0.85);
+  float fl = smoothstep(0.62, 0.72, vnoise(X * 2.2 + S.yx) * 0.7 + vnoise(X * 7.0 + S) * 0.3 - max(sdF, 0.0) * 0.16);
+  rb = mix(rb, uFlakeCol * (0.55 + 0.4 * vnoise(X * 9.0)), fl * uW1.y * 0.75);
   return rb;
 }
 /* light leaks: what is left of 1 - colour after fogging from the film's edges */
@@ -702,8 +702,8 @@ function drawOverlay(ctx, W, H, st, fx, when, quick) {
         for (let b = 0, bx = x + 290; b < 13; b++) { const w = r() < 0.5 ? 1.5 : 3; if (b % 2 === 0) ctx.fillRect(bx, y - 4, w, 8); bx += w + 0.6; }
       }
     };
-    if (st.edge[0] >= 1.6) band(-10, 0);
-    if (st.edge[1] >= 1.6) band(250, 95);
+    if (st.edge[0] >= 1.6) band(-9, 0);
+    if (st.edge[1] >= 1.6) band(249, 95);
     ctx.restore();
   }
   if (st.date && when) {
